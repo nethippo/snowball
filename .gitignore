@@ -50,3 +50,9 @@
 /zig/*_stemmer.zig
 /zig/algorithms.zig
 /zig/stemwords
+
+/docs/
+/integration/
+/korean/build/
+/korean/__pycache__/
+/tests/korean/__pycache__/
