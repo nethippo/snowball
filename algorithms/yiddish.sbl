@@ -17,7 +17,7 @@ externals ( stem )
 
 integers ( p1 x )
 
-groupings ( vowel niked alefBeys consonant )
+groupings ( vowel alefBeys consonant )
 
 stringescapes {}
 
@@ -32,18 +32,13 @@ stringdef Zayen        '{U+05D6}'
 stringdef Khes         '{U+05D7}'
 stringdef Tes          '{U+05D8}'
 stringdef Yud          '{U+05D9}'
-stringdef LangerKhof   '{U+05DA}'
 stringdef Khof         '{U+05DB}'
 stringdef Lamed        '{U+05DC}'
-stringdef ShlosMem     '{U+05DD}'
 stringdef Mem          '{U+05DE}'
-stringdef LangerNun    '{U+05DF}'
 stringdef Nun          '{U+05E0}'
 stringdef Samekh       '{U+05E1}'
 stringdef Ayen         '{U+05E2}'
-stringdef LangerFey    '{U+05E3}'
 stringdef Fey          '{U+05E4}'
-stringdef LangerTsadek '{U+05E5}'
 stringdef Tsadek       '{U+05E6}'
 stringdef Kuf          '{U+05E7}'
 stringdef Reysh        '{U+05E8}'
@@ -53,7 +48,14 @@ stringdef TsveyVovn    '{U+05F0}'
 stringdef VovYud       '{U+05F1}'
 stringdef TsveyYudn    '{U+05F2}'
 
-// Niked
+// Final consonants which get normalised by prelude
+stringdef LangerKhof   '{U+05DA}'
+stringdef ShlosMem     '{U+05DD}'
+stringdef LangerNun    '{U+05DF}'
+stringdef LangerFey    '{U+05E3}'
+stringdef LangerTsadek '{U+05E5}'
+
+// All niked used in Yiddish and Hebrew
 stringdef Shvo          '{U+05B0}'
 stringdef Khirik        '{U+05B4}'
 stringdef Tseyre        '{U+05B5}'
@@ -70,29 +72,47 @@ stringdef Khoylm        '{U+05B9}'
 stringdef Melupm        '{U+05BC}'
 stringdef Kubuts        '{U+05BB}'
 
-// Groupings
-define niked       '{Shvo}{Khirik}{Tseyre}{Segl}{ReducedSegl}{Pasekh}{ReducedPasekh}{Komets}{ReducedKomets}{SinDot}{ShinDot}{Khoylm}{Melupm}{Kubuts}{Rafe}'
-define alefBeys    '{Alef}{Beys}{Giml}{Dalet}{Hey}{Vov}{Zayen}{Khes}{Tes}{Yud}{LangerKhof}{Khof}{Lamed}{ShlosMem}{Mem}{LangerNun}{Nun}{Samekh}{Ayen}{LangerFey}{Fey}{LangerTsadek}{Tsadek}{Kuf}{Reysh}{Shin}{Sof}{TsveyVovn}{VovYud}{TsveyYudn}'
+// Groupings (these exclude final consonants which are normalised by prelude)
+define alefBeys    '{Alef}{Beys}{Giml}{Dalet}{Hey}{Vov}{Zayen}{Khes}{Tes}{Yud}{Khof}{Lamed}{Mem}{Nun}{Samekh}{Ayen}{Fey}{Tsadek}{Kuf}{Reysh}{Shin}{Sof}{TsveyVovn}{VovYud}{TsveyYudn}'
 define vowel           '{Alef}{Vov}{Yud}{Ayen}{VovYud}{TsveyYudn}'
 define consonant   alefBeys - vowel
 
 define prelude as (
   do (
-    repeat goto (
+    repeat gopast (
       [substring] among (
-        '{Vov}{Vov}' ( not '{Melupm}' <- '{TsveyVovn}' )
-        '{Vov}{Yud}' ( not '{Khirik}' <- '{VovYud}' )
-        '{Yud}{Yud}' ( not '{Khirik}' <- '{TsveyYudn}' )
+        '{Vov}{Vov}{Melupm}' ( <- '{Vov}{Vov}' )
+        '{Vov}{Vov}' ( <- '{TsveyVovn}' )
+        '{Vov}{Yud}{Khirik}' ( <- '{Vov}{Yud}' )
+        '{Vov}{Yud}' ( <- '{VovYud}' )
+        '{Yud}{Yud}{Khirik}' ( <- '{Yud}{Yud}' )
+        '{Yud}{Yud}' ( <- '{TsveyYudn}' )
         '{LangerKhof}' ( <- '{Khof}')
         '{ShlosMem}' ( <- '{Mem}' )
         '{LangerNun}' ( <- '{Nun}' )
         '{LangerFey}' ( <- '{Fey}' )
         '{LangerTsadek}' ( <- '{Tsadek}' )
+
+        // Remove niked
+        '{Shvo}'
+        '{Khirik}'
+        '{Tseyre}'
+        '{Segl}'
+        '{ReducedSegl}'
+        '{Pasekh}'
+        '{ReducedPasekh}'
+        '{Komets}'
+        '{ReducedKomets}'
+        '{SinDot}'
+        '{ShinDot}'
+        '{Khoylm}'
+        '{Melupm}'
+        '{Kubuts}'
+        '{Rafe}'
+          (delete)
       )
     )
   )
-
-  do (repeat goto ( [niked] delete ))
 )
 
 define mark_regions as (
@@ -109,26 +129,68 @@ define mark_regions as (
     try (
       // skip verbal prefix
       among(
-        // Free stressed: Adurkh-, Durkh-, Ahin-, Aher-, Avek-, Mit-, Antkegn-, Akegn-, Anider-, Arop-, Aroys-, Aroyf-, Arum-, Arayn-, Arunter-, Ariber-, Nokh-, Farbay-, Aheym-, Afir-, Faroys-, Funander-, Tsuzamen-, Tsunoyf-, Tsurik-
-        '{Alef}{Dalet}{Vov}{Reysh}{Khof}' '{Dalet}{Vov}{Reysh}{Khof}' '{Alef}{Hey}{Yud}{Nun}' '{Alef}{Hey}{Ayen}{Reysh}' '{Alef}{TsveyVovn}{Ayen}{Kuf}' '{Mem}{Yud}{Tes}' '{Alef}{Nun}{Tes}{Kuf}{Ayen}{Giml}{Nun}' '{Alef}{Kuf}{Ayen}{Giml}{Nun}' '{Alef}{Nun}{Yud}{Dalet}{Ayen}{Reysh}' '{Alef}{Reysh}{Alef}{Fey}' '{Alef}{Reysh}{VovYud}{Samekh}' '{Alef}{Reysh}{VovYud}{Fey}' '{Alef}{Reysh}{Vov}{Mem}' '{Alef}{Reysh}{TsveyYudn}{Nun}' '{Alef}{Reysh}{Vov}{Nun}{Tes}{Ayen}{Reysh}' '{Alef}{Reysh}{Yud}{Beys}{Ayen}{Reysh}' '{Nun}{Alef}{Khof}' '{Fey}{Alef}{Reysh}{Beys}{TsveyYudn}' '{Alef}{Hey}{TsveyYudn}{Mem}' '{Alef}{Fey}{Yud}{Reysh}' '{Fey}{Alef}{Reysh}{VovYud}{Samekh}' '{Fey}{Vov}{Nun}{Alef}{Nun}{Dalet}{Ayen}{Reysh}' '{Tsadek}{Vov}{Zayen}{Alef}{Mem}{Ayen}{Nun}' '{Tsadek}{Vov}{Nun}{VovYud}{Fey}' '{Tsadek}{Vov}{Reysh}{Yud}{Kuf}'
+        // Free stressed: Adurkh-, Durkh-, Ahin-, Aher-, Avek-, Mit-, Antkegn-,
+        // Akegn-, Anider-, Arop-, Aroys-, Aroyf-, Arum-, Arayn-, Arunter-,
+        // Ariber-, Nokh-, Farbay-, Aheym-, Afir-, Faroys-, Funander-,
+        // Tsuzamen-, Tsunoyf-, Tsurik-
+        '{Alef}{Dalet}{Vov}{Reysh}{Khof}'
+        '{Dalet}{Vov}{Reysh}{Khof}'
+        '{Alef}{Hey}{Yud}{Nun}'
+        '{Alef}{Hey}{Ayen}{Reysh}'
+        '{Alef}{TsveyVovn}{Ayen}{Kuf}'
+        '{Mem}{Yud}{Tes}'
+        '{Alef}{Nun}{Tes}{Kuf}{Ayen}{Giml}{Nun}'
+        '{Alef}{Kuf}{Ayen}{Giml}{Nun}'
+        '{Alef}{Nun}{Yud}{Dalet}{Ayen}{Reysh}'
+        '{Alef}{Reysh}{Alef}{Fey}'
+        '{Alef}{Reysh}{VovYud}{Samekh}'
+        '{Alef}{Reysh}{VovYud}{Fey}'
+        '{Alef}{Reysh}{Vov}{Mem}'
+        '{Alef}{Reysh}{TsveyYudn}{Nun}'
+        '{Alef}{Reysh}{Vov}{Nun}{Tes}{Ayen}{Reysh}'
+        '{Alef}{Reysh}{Yud}{Beys}{Ayen}{Reysh}'
+        '{Nun}{Alef}{Khof}'
+        '{Fey}{Alef}{Reysh}{Beys}{TsveyYudn}'
+        '{Alef}{Hey}{TsveyYudn}{Mem}'
+        '{Alef}{Fey}{Yud}{Reysh}'
+        '{Fey}{Alef}{Reysh}{VovYud}{Samekh}'
+        '{Fey}{Vov}{Nun}{Alef}{Nun}{Dalet}{Ayen}{Reysh}'
+        '{Tsadek}{Vov}{Zayen}{Alef}{Mem}{Ayen}{Nun}'
+        '{Tsadek}{Vov}{Nun}{VovYud}{Fey}'
+        '{Tsadek}{Vov}{Reysh}{Yud}{Kuf}'
 
-        // Stressed: Oys-, Oyf-, Um-, Unter-, Iber-, Ayn-, On-, Op-, Bay-, For-, Tsu-.
-        '{Alef}{VovYud}{Samekh}' '{Alef}{VovYud}{Fey}' '{Alef}{Vov}{Mem}' '{Alef}{Vov}{Nun}{Tes}{Ayen}{Reysh}' '{Alef}{Yud}{Beys}{Ayen}{Reysh}' '{Alef}{TsveyYudn}{Nun}' '{Alef}{Nun}' '{Alef}{Fey}' '{Beys}{TsveyYudn}' '{Fey}{Alef}{Reysh}' '{Tsadek}{Vov}'
+        // Stressed: Oys-, Oyf-, Um-, Unter-, Iber-, Ayn-, On-, Op-, Bay-,
+        // For-, Tsu-.
+        '{Alef}{VovYud}{Samekh}'
+        '{Alef}{VovYud}{Fey}'
+        '{Alef}{Vov}{Mem}'
+        '{Alef}{Vov}{Nun}{Tes}{Ayen}{Reysh}'
+        '{Alef}{Yud}{Beys}{Ayen}{Reysh}'
+        '{Alef}{TsveyYudn}{Nun}'
+        '{Alef}{Nun}'
+        '{Alef}{Fey}'
+        '{Beys}{TsveyYudn}'
+        '{Fey}{Alef}{Reysh}'
+        '{Tsadek}{Vov}'
 
-        // Unstressed:  Ant-, Ba-, Der-, Tse-. Far- already covered by For-. Ge- comes later.
-        '{Alef}{Nun}{Tes}' '{Beys}{Alef}' '{Dalet}{Ayen}{Reysh}' '{Tsadek}{Ayen}'
+        // Unstressed:  Ant-, Ba-, Der-, Tse-.
+        //
+        // (Far- already covered by For-. Ge- comes later.)
+        '{Alef}{Nun}{Tes}'
+        '{Beys}{Alef}'
+        '{Dalet}{Ayen}{Reysh}'
+        '{Tsadek}{Ayen}'
+      )
 
-        // If verbal prefix followed by Tsu- or Ge-, replace it
-        (
-          // Don't mark the TSU- prefix inside verbs like "oys-tsugn"
-          test (('{Tsadek}{Vov}{Giml}{Nun}' or '{Tsadek}{Vov}{Kuf}{Tes}' or '{Tsadek}{Vov}{Kuf}{Nun}') atlimit)
-          or
-          // Don't mark the GE- prefix inside verbs like "avek-gebn"
-          test ('{Giml}{Ayen}{Beys}{Nun}')
-          or
-          ( ['{Giml}{Ayen}'] <- 'GE')
-          or
-          (['{Tsadek}{Vov}'] <- 'TSU')
+      // If verbal prefix followed by Tsu- or Ge-, replace it
+      [substring] among (
+         // Don't mark the GE- prefix inside verbs like "avek-gebn"
+        '{Giml}{Ayen}{Beys}{Nun}' ( false )
+        '{Giml}{Ayen}'  ( <- 'GE' )
+        '{Tsadek}{Vov}' (
+            // Don't mark the TSU- prefix inside verbs like "oys-tsugn"
+            not ( among ('{Giml}{Nun}' '{Kuf}{Tes}' '{Kuf}{Nun}') atlimit )
+            <- 'TSU'
         )
       )
     )
@@ -139,8 +201,10 @@ define mark_regions as (
     // To this end, we skip three-consonant combinations that exist in non-Hebraic Yiddish.
     try (
       among(
-        '{Shin}{Fey}{Reysh}' '{Shin}{Tes}{Reysh}' '{Shin}{Tes}{Shin}' '{Dalet}{Zayen}{Shin}'
-          ( true )
+        '{Shin}{Fey}{Reysh}'
+        '{Shin}{Tes}{Reysh}'
+        '{Shin}{Tes}{Shin}'
+        '{Dalet}{Zayen}{Shin}'
       )
     )
 
@@ -174,8 +238,11 @@ backwardmode (
         '{Yud}{Ayen}{Samekh}'
           ( R1  <- '{Yud}{Ayen}'  )
 
-        // Plural/adjective endings: -enem, -ener, -ene, -ens
-        '{Ayen}{Nun}{Ayen}' '{Ayen}{Nun}{Ayen}{Mem}' '{Ayen}{Nun}{Ayen}{Reysh}' '{Ayen}{Nun}{Samekh}'
+        // Plural/adjective endings: -ene, -enem, -ener, -ens
+        '{Ayen}{Nun}{Ayen}'
+        '{Ayen}{Nun}{Ayen}{Mem}'
+        '{Ayen}{Nun}{Ayen}{Reysh}'
+        '{Ayen}{Nun}{Samekh}'
           (R1 delete
             [substring] among (
               // -gegangen => -gey

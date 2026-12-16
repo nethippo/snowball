@@ -1378,8 +1378,12 @@ static void generate_substring(struct generator * g, struct node * p) {
             /* If the among includes the empty string, it can never fail
              * so not matching the bitmap means we match the empty string.
              */
-            g->I[4] = among_cases[empty_case].result;
-            writef(g, "~MA := ~I4;~-~N~Melse~+~N", p);
+            if (x->amongvar_needed) {
+                g->I[4] = among_cases[empty_case].result;
+                writef(g, "~MA := ~I4;~-~N~Melse~+~N", p);
+            } else {
+                writef(g, "~Mnull;~-~N~Melse~+~N", p);
+            }
             block_opened = 1;
         } else {
             writef(g, "~f", p);
@@ -1414,6 +1418,7 @@ static void generate_substring(struct generator * g, struct node * p) {
             }
             // Suppress generating table for this among.
             x->used = false;
+            if (block_opened) writef(g, "~-~Mend if;~N", p);
             return;
         }
     }
@@ -1427,6 +1432,7 @@ static void generate_substring(struct generator * g, struct node * p) {
     } else {
         write_failure_if(g, "A = 0", p);
     }
+    if (block_opened) writef(g, "~-~Mend if;~N", p);
 }
 
 static void generate_among(struct generator * g, struct node * p) {

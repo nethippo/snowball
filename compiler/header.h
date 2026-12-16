@@ -7,7 +7,7 @@
 # include <stdbool.h>
 #endif
 
-#define SNOWBALL_VERSION "3.2.0"
+#define SNOWBALL_VERSION "3.2.1"
 
 typedef unsigned char byte;
 typedef unsigned short symbol;
@@ -206,6 +206,7 @@ struct tokeniser {
     int previous_token;
     bool token_held;
     bool token_reported_as_unexpected;
+    bool warnings_as_errors;
     enc encoding;
 
     struct include * includes;
@@ -294,6 +295,7 @@ struct amongvec {
     // among_var value for this case (starts from 1, or -1 for empty action).
     int result;
     int line_number; /* for diagnostics */
+    int function_line_number; /* for diagnostics */
     int function_index; /* 1-based */
     // 0-based index giving order of strings in source.  Used for stable
     // sorting of amongvec entries and -coverage.
@@ -401,6 +403,7 @@ struct analyser {
     struct literalstring * literalstrings;
     byte mode;
     bool modifyable;          /* false inside reverse(...) */
+    bool warnings_as_errors;
     struct node * program;
     struct node * program_end;
     /* name_count[i] counts the number of names of type i, where i is an enum
@@ -431,6 +434,10 @@ enum analyser_modes {
 };
 
 extern void print_program(struct analyser * a);
+extern void report_error_location_line(struct tokeniser * t, int line);
+extern void report_warning_location_line(struct tokeniser * t, int line);
+extern void report_error_location(struct tokeniser * t);
+extern void report_warning_location(struct tokeniser * t);
 extern struct analyser * create_analyser(struct tokeniser * t);
 extern void close_analyser(struct analyser * a);
 
@@ -495,6 +502,7 @@ struct options {
     byte * name;
     FILE * output_src;
     FILE * output_h;
+    bool warnings_as_errors;
     bool syntax_tree;
     bool comments;
     bool coverage;

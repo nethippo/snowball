@@ -51,7 +51,15 @@ define stem as (
   // `setlimit tomark limit for X` is equivalent to just `X`.
   setlimit tomark limit for 'X'
 
-  [substring] among ( // All actions equivalent to `false`.
+  // `try X` when X always signals `t` is equivalent to just `X`.
+  try (
+   [substring] among (
+      'qq'
+      ''
+    ) delete
+  )
+
+  [substring] among ( // All non-empty actions equivalent to `false`.
     '0' (false)
     'a' (fail ())
     'b' (fail true)
@@ -71,6 +79,7 @@ define stem as (
     'D' ($(0 <= -1))
     'E' ($(0 >= 1))
     'F' ($(1 == 0))
+    '' ()
   )
 )
 

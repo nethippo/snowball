@@ -157,13 +157,13 @@ static void report_coverage(const unsigned char * s, int min, int max, int ch, c
     const unsigned char * loc = s + (max - min + 8) / 8;
     int grouping_number = *loc++;
     /* Adjust ch be an offset from min if it's past the end of the range.  If
-     * we already subtracted min then this will condition will be false.  Only
+     * we already subtracted min then this condition will be false.  Only
      * needed for the "out" case but the condition can never be true for the
      * "in" case.
      */
     if (ch > max) ch -= min;
     /* Find the index of this character in the grouping. */
-    for (j = 0; j != max - min; ++j) {
+    for (j = 0; j <= max - min; ++j) {
         if (s[j >> 3] & (0X1 << (j & 0X7))) {
             ++outof;
             if (j < ch) ++i;
@@ -175,9 +175,9 @@ static void report_coverage(const unsigned char * s, int min, int max, int ch, c
          * decrement each count when generating the coverage report).
          */
         int k = 0;
-        for (j = 0; j != max - min; ++j) {
+        for (j = 0; j <= max - min; ++j) {
             if (s[j >> 3] & (0X1 << (j & 0X7))) {
-                fprintf(stderr, "%s index %d of %d '", loc, k, outof + 1);
+                fprintf(stderr, "%s index %d of %d '", loc, k, outof);
                 int codepoint = j + min;
                 if (codepoint < 0x80) {
                     putc(codepoint, stderr);
@@ -195,7 +195,7 @@ static void report_coverage(const unsigned char * s, int min, int max, int ch, c
         }
         grouping_seen[grouping_number] = 1;
     }
-    fprintf(stderr, "%s index %d of %d '%.*s'\n", loc, i, outof + 1, w, p);
+    fprintf(stderr, "%s index %d of %d '%.*s'\n", loc, i, outof, w, p);
 }
 
 static void report_coverage_nomatch(const unsigned char * s, int min, int max) {

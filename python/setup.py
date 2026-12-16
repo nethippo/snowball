@@ -3,7 +3,7 @@
 from setuptools import setup
 import re
 
-SNOWBALL_VERSION = '3.2.0'
+SNOWBALL_VERSION = '3.2.1'
 
 n_stemmers = 0
 
@@ -39,11 +39,16 @@ classifiers = [
 ]
 
 for lang in langs:
-    lang_titlecase = lang.title()
     # Only classifiers listed in https://pypi.org/classifiers/ are allowed
     # Remove them here or submit them to https://github.com/pypa/trove-classifiers
-    if lang_titlecase != 'Sesotho':
-        classifiers.append('Natural Language :: ' + lang_titlecase)
+    if lang in (
+            'earlymodernenglish',
+            'sesotho',
+            ):
+        continue
+
+    lang_titlecase = lang.title()
+    classifiers.append('Natural Language :: ' + lang_titlecase)
 
     # Portuguese stemmer also works for Brazilian Portuguese.
     if lang_titlecase == 'Portuguese':
@@ -52,19 +57,14 @@ for lang in langs:
 classifiers.extend([
     'Operating System :: OS Independent',
     'Programming Language :: Python',
-    'Programming Language :: Python :: 3',
-    'Programming Language :: Python :: 3.3',
-    'Programming Language :: Python :: 3.4',
-    'Programming Language :: Python :: 3.5',
-    'Programming Language :: Python :: 3.6',
-    'Programming Language :: Python :: 3.7',
-    'Programming Language :: Python :: 3.8',
-    'Programming Language :: Python :: 3.9',
-    'Programming Language :: Python :: 3.10',
-    'Programming Language :: Python :: 3.11',
-    'Programming Language :: Python :: 3.12',
-    'Programming Language :: Python :: 3.13',
-    'Programming Language :: Python :: 3.14',
+    'Programming Language :: Python :: 3'
+])
+
+# NB adds minor versions < range end.
+for minor in range(3, 15 + 1):
+    classifiers.append('Programming Language :: Python :: 3.%d' % minor)
+
+classifiers.extend([
     'Programming Language :: Python :: Implementation :: CPython',
     'Programming Language :: Python :: Implementation :: PyPy',
     'Topic :: Database',
